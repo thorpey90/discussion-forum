@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discussion Forum</title>
+  <style>
+
+    /* ============================================================
+       APPLE DESIGN SYSTEM
+    ============================================================ */
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-bg-primary:      #f5f5f7;
+      --color-bg-secondary:    #ffffff;
+      --color-text-primary:    #1d1d1f;
+      --color-text-secondary:  #6e6e73;
+      --color-text-tertiary:   #86868b;
+      --color-link:            #0066cc;
+      --color-link-hover:      #0077ed;
+      --color-border:          #d2d2d7;
+      --color-border-light:    #e8e8ed;
+      --color-unread:          #0066cc;
+
+      --space-1:  8px;
+      --space-2: 16px;
+      --space-3: 24px;
+      --space-4: 32px;
+      --space-6: 48px;
+      --space-8: 64px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-bg-primary:    #000000;
+        --color-bg-secondary:  #1c1c1e;
+        --color-text-primary:  #f5f5f7;
+        --color-text-secondary:#a1a1a6;
+        --color-text-tertiary: #6e6e73;
+        --color-link:          #2997ff;
+        --color-link-hover:    #59b0ff;
+        --color-border:        #424245;
+        --color-border-light:  #38383a;
+        --color-unread:        #2997ff;
+      }
+    }
+
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: var(--color-bg-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-left:  clamp(var(--space-2), 5vw, var(--space-8));
+      padding-right: clamp(var(--space-2), 5vw, var(--space-8));
+    }
+
+    .forum-section {
+      background: var(--color-bg-primary);
+      padding: clamp(var(--space-8), 8vw, 96px) 0;
+    }
+
+    .forum-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    /* ── SECTION HEADING ── */
+    .section-head {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(28px, 3.5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-text-primary);
+    }
+
+    .section-head p {
+      font-size: 17px;
+      color: var(--color-text-secondary);
+    }
+
+    /* ── COMPOSER CARD ── */
+    .composer-card {
+      width: min(680px, 100%);
+      border: 2px solid var(--color-link);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0, 102, 204, 0.12);
+    }
+
+    /* question header band */
+    .question-band {
+      background: rgba(0, 102, 204, 0.06);
+      padding: 20px 28px;
+      border-bottom: 1px solid rgba(0, 102, 204, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .question-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--color-link);
+    }
+
+    .question-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      line-height: 1.5;
+    }
+
+    /* composer body */
+    .composer-body {
+      background: var(--color-bg-secondary);
+      padding: 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      transition: opacity 0.3s ease;
+    }
+
+    .composer-body.posted {
+      background: var(--color-bg-primary);
+    }
+
+    .composer-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    /* avatar */
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* composer input */
+    .composer-input-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .composer-textarea {
+      width: 100%;
+      min-height: 72px;
+      padding: 12px;
+      border: 1.5px solid var(--color-border);
+      border-radius: 10px;
+      background: var(--color-bg-secondary);
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--color-text-primary);
+      resize: none;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .composer-textarea:focus {
+      border-color: var(--color-link);
+      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12);
+    }
+
+    .composer-textarea::placeholder { color: rgba(0,0,0,0.28); }
+
+    .char-count {
+      font-size: 11px;
+      color: var(--color-text-tertiary);
+      text-align: right;
+    }
+
+    .char-count.near { color: #ff3b30; }
+
+    /* posted state display */
+    .posted-text-display {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--color-border);
+      font-size: 15px;
+      color: var(--color-text-primary);
+      line-height: 1.55;
+    }
+
+    /* AI starters */
+    .starters-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-text-tertiary);
+      margin-bottom: 6px;
+    }
+
+    .starters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .starter-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 30px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--color-link);
+      background: rgba(0, 102, 204, 0.06);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--color-link);
+      transition: background 0.15s;
+    }
+
+    .starter-pill:hover { background: rgba(0, 102, 204, 0.12); }
+
+    /* composer actions */
+    .composer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .posted-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--color-text-secondary);
+    }
+
+    .edit-link {
+      font-size: 13px;
+      color: var(--color-link);
+      cursor: pointer;
+      text-decoration: underline;
+      background: none;
+      border: none;
+      font-family: inherit;
+      padding: 0;
+    }
+
+    .btn-post {
+      display: inline-flex;
+      align-items: center;
+      height: 38px;
+      padding: 0 20px;
+      border-radius: 10px;
+      background: var(--color-link);
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn-post:hover:not(:disabled) { background: var(--color-link-hover); }
+    .btn-post:disabled { opacity: 0.32; cursor: default; }
+
+    .btn-posted {
+      display: inline-flex;
+      align-items: center;
+      height: 38px;
+      padding: 0 20px;
+      border-radius: 10px;
+      background: var(--color-bg-primary);
+      border: 1px solid var(--color-border);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+    }
+
+    /* ── TOGGLE PILL ── */
+    .toggle-pill-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .toggle-pill-wrap.visible { display: flex; }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 2px solid var(--color-link);
+      background: var(--color-bg-secondary);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--color-link);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: background 0.15s;
+    }
+
+    .toggle-pill:hover { background: rgba(0, 102, 204, 0.06); }
+
+    /* ── FEED WRAPPER ── */
+    .feed-wrapper {
+      width: min(960px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    /* ── LOCKED FEED ── */
+    .feed-locked {
+      position: relative;
+    }
+
+    .lock-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      background: var(--color-bg-secondary);
+      border: 2px solid var(--color-link);
+      border-radius: 999px;
+      padding: 10px 28px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--color-link);
+    }
+
+    .feed-locked-preview {
+      opacity: 0.2;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .locked-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .locked-card-placeholder {
+      height: 120px;
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--color-border-light);
+      border-radius: 16px;
+    }
+
+    /* ── FEED UNLOCKED ── */
+    .feed-unlocked { display: none; }
+    .feed-unlocked.visible { display: block; }
+
+    /* sort bar */
+    .sort-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: var(--space-2);
+    }
+
+    .sort-meta {
+      font-size: 12px;
+      color: var(--color-text-tertiary);
+      letter-spacing: 0.04em;
+    }
+
+    .sort-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .sort-btn {
+      display: inline-flex;
+      align-items: center;
+      height: 34px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--color-border);
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--color-text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .sort-btn:hover { border-color: var(--color-link); color: var(--color-link); }
+
+    .sort-btn.active {
+      border-color: var(--color-text-primary);
+      background: var(--color-bg-secondary);
+      color: var(--color-text-primary);
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+    }
+
+    /* ── POSTS GRID ── */
+    .posts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .posts-grid { grid-template-columns: 1fr; }
+      .locked-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── POST CARD ── */
+    .post-card {
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--color-border-light);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      position: relative;
+      transition: opacity 0.3s ease;
+      cursor: default;
+    }
+
+    .post-card.read {
+      opacity: 0.55;
+    }
+
+    /* unread indicator dot */
+    .unread-dot {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--color-unread);
+    }
+
+    /* read pill */
+    .read-pill {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: var(--color-bg-primary);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text-tertiary);
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .post-author-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .post-author-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      line-height: 1;
+    }
+
+    .post-time {
+      font-size: 12px;
+      color: var(--color-text-tertiary);
+    }
+
+    .post-text {
+      font-size: 14px;
+      color: var(--color-text-primary);
+      line-height: 1.6;
+    }
+
+    /* card actions */
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--color-border);
+      background: var(--color-bg-secondary);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+
+    .action-btn:hover {
+      border-color: var(--color-link);
+      color: var(--color-link);
+    }
+
+    .action-btn.reacted {
+      border-color: var(--color-link);
+      background: rgba(0, 102, 204, 0.08);
+      color: var(--color-link);
+    }
+
+    .like-count {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--color-text-tertiary);
+    }
+
+    /* emoji picker */
+    .emoji-picker {
+      position: absolute;
+      bottom: 36px;
+      left: 0;
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: none;
+      gap: 10px;
+      align-items: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    .emoji-picker.open { display: flex; }
+
+    .emoji-btn {
+      font-size: 18px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 2px;
+      border-radius: 6px;
+      transition: transform 0.1s ease;
+    }
+
+    .emoji-btn:hover { transform: scale(1.25); }
+
+    /* ── REPLY PANEL ── */
+    .reply-panel {
+      display: none;
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 28px;
+      flex-direction: column;
+      gap: var(--space-3);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      margin-top: 4px;
+    }
+
+    .reply-panel.open { display: flex; }
+
+    /* original post in reply panel */
+    .reply-original {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--color-border-light);
+    }
+
+    .reply-original-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .close-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      flex-shrink: 0;
+      transition: border-color 0.15s;
+    }
+
+    .close-btn:hover { border-color: var(--color-link); color: var(--color-link); }
+
+    /* reply sort */
+    .reply-sort {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .reply-sort-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--color-text-tertiary);
+    }
+
+    .reply-sort-btn {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      transition: all 0.15s;
+    }
+
+    .reply-sort-btn:hover { border-color: var(--color-link); color: var(--color-link); }
+    .reply-sort-btn.active {
+      border-color: var(--color-text-primary);
+      background: var(--color-bg-secondary);
+      font-weight: 600;
+      color: var(--color-text-primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+
+    /* replies thread */
+    .replies-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-left: 20px;
+      border-left: 2px solid var(--color-border-light);
+    }
+
+    .reply-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .reply-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .reply-author {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+
+    .reply-time {
+      font-size: 11px;
+      color: var(--color-text-tertiary);
+    }
+
+    .reply-text {
+      font-size: 14px;
+      color: var(--color-text-primary);
+      line-height: 1.55;
+    }
+
+    /* reply composer */
+    .reply-composer {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .reply-input-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reply-textarea {
+      width: 100%;
+      min-height: 56px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--color-border);
+      border-radius: 10px;
+      background: var(--color-bg-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--color-text-primary);
+      resize: none;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .reply-textarea:focus {
+      border-color: var(--color-link);
+      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.12);
+    }
+
+    .reply-textarea::placeholder { color: rgba(0,0,0,0.28); }
+
+    .reply-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-reply {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 18px;
+      border-radius: 10px;
+      background: var(--color-link);
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      transition: background 0.15s;
+    }
+
+    .btn-reply:hover { background: var(--color-link-hover); }
+
+    /* ── LOAD MORE ── */
+    .load-more-row {
+      display: flex;
+      justify-content: center;
+      margin-top: var(--space-1);
+    }
+
+    .btn-load-more {
+      display: inline-flex;
+      align-items: center;
+      height: 40px;
+      padding: 0 28px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-secondary);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .btn-load-more:hover { border-color: var(--color-link); color: var(--color-link); }
+
+    /* ── CONTINUE ── */
+    .continue-row {
+      display: flex;
+      justify-content: center;
+      margin-top: var(--space-2);
+    }
+
+    .btn-continue {
+      display: inline-flex;
+      align-items: center;
+      height: 44px;
+      padding: 0 32px;
+      border-radius: 10px;
+      background: var(--color-link);
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      transition: background 0.15s, opacity 0.2s;
+    }
+
+    .btn-continue:hover:not(:disabled) { background: var(--color-link-hover); }
+    .btn-continue:disabled { opacity: 0.4; cursor: default; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.25s ease forwards; }
+
+  </style>
+</head>
+<body>
+
+  <section class="forum-section">
+    <div class="container">
+      <div class="forum-layout">
+
+        <!-- Section heading -->
+        <div class="section-head">
+          <h2>Join the discussion</h2>
+          <p>Share your perspective and read what your peers think.</p>
+        </div>
+
+        <!-- Composer card -->
+        <div class="composer-card">
+
+          <!-- Question header band -->
+          <div class="question-band">
+            <span class="question-label">Discussion question</span>
+            <p class="question-text">Think about a time you tried to change a habit or behaviour — your own or supporting someone else's. What made it easier or harder than expected? What would you do differently?</p>
+          </div>
+
+          <!-- Composer body -->
+          <div class="composer-body" id="composer-body">
+
+            <!-- STATE A: input -->
+            <div id="state-compose">
+              <div class="composer-row">
+                <div class="avatar" style="background:#5856d6;">Y</div>
+                <div class="composer-input-wrap">
+                  <textarea class="composer-textarea" id="post-input" maxlength="500"
+                    placeholder="Share your response…" oninput="handlePostInput()"></textarea>
+                  <div style="display:flex; justify-content:flex-end;">
+                    <span class="char-count" id="post-char">0 / 500</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <p class="starters-label">AI starters — tap to use</p>
+                <div class="starters-row">
+                  <button class="starter-pill" onclick="insertStarter('In my experience, the biggest challenge was…')">In my experience, the biggest challenge was…</button>
+                  <button class="starter-pill" onclick="insertStarter('Something that made a real difference was…')">Something that made a real difference was…</button>
+                  <button class="starter-pill" onclick="insertStarter('Looking back, I would approach this differently by…')">Looking back, I would approach this differently by…</button>
+                </div>
+              </div>
+
+              <div class="composer-actions">
+                <span style="font-size:12px; color:var(--color-text-tertiary);">1 post per learner</span>
+                <button class="btn-post" id="post-btn" disabled onclick="submitPost()">Post →</button>
+              </div>
+            </div>
+
+            <!-- STATE B: posted -->
+            <div id="state-posted" style="display:none;">
+              <div class="composer-row">
+                <div class="avatar" style="background:#5856d6;">Y</div>
+                <p class="posted-text-display" id="posted-display"></p>
+              </div>
+              <div class="composer-actions">
+                <div class="posted-meta">
+                  <span style="color:#34c759; font-weight:600;">✓ Posted</span>
+                  <button class="edit-link" onclick="editPost()">Edit</button>
+                </div>
+                <div class="btn-posted">Posted ✓</div>
+              </div>
+            </div>
+
+          </div><!-- end composer body -->
+        </div><!-- end composer card -->
+
+        <!-- Show/hide toggle pill -->
+        <div class="toggle-pill-wrap" id="toggle-pill-wrap">
+          <button class="toggle-pill" id="toggle-pill" onclick="toggleFeed()">↓ Show posts</button>
+        </div>
+
+        <!-- Feed wrapper -->
+        <div class="feed-wrapper">
+
+          <!-- LOCKED (before posting) -->
+          <div class="feed-locked" id="feed-locked">
+            <div class="lock-overlay">Post above to read replies ↑</div>
+            <div class="feed-locked-preview">
+              <div style="display:flex; justify-content:center; gap:8px;">
+                <div style="height:34px; padding:0 18px; border-radius:999px; border:1.5px solid rgba(0,0,0,0.15); background:var(--color-bg-secondary); display:flex; align-items:center;"><span style="font-size:12px; color:var(--color-text-secondary);">Random</span></div>
+                <div style="height:34px; padding:0 18px; border-radius:999px; border:1.5px solid rgba(0,0,0,0.08); display:flex; align-items:center;"><span style="font-size:12px; color:var(--color-text-tertiary);">Newest</span></div>
+                <div style="height:34px; padding:0 18px; border-radius:999px; border:1.5px solid rgba(0,0,0,0.08); display:flex; align-items:center;"><span style="font-size:12px; color:var(--color-text-tertiary);">Most liked</span></div>
+              </div>
+              <div class="locked-grid">
+                <div class="locked-card-placeholder"></div>
+                <div class="locked-card-placeholder"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- UNLOCKED (after posting) -->
+          <div class="feed-unlocked" id="feed-unlocked">
+
+            <!-- Sort bar -->
+            <div class="sort-bar">
+              <span class="sort-meta" id="sort-meta">4 posts · sort by</span>
+              <div class="sort-pills">
+                <button class="sort-btn active" onclick="setSort('random', this)">Random</button>
+                <button class="sort-btn" onclick="setSort('newest', this)">Newest</button>
+                <button class="sort-btn" onclick="setSort('liked', this)">Most liked</button>
+              </div>
+            </div>
+
+            <!-- Posts grid -->
+            <div class="posts-grid" id="posts-grid">
+              <!-- rendered by JS -->
+            </div>
+
+            <!-- Reply panel (full width, below grid) -->
+            <div class="reply-panel" id="reply-panel">
+              <!-- rendered by JS -->
+            </div>
+
+            <!-- Load more -->
+            <div class="load-more-row">
+              <button class="btn-load-more" onclick="loadMore()">Load more</button>
+            </div>
+
+            <!-- Continue -->
+            <div class="continue-row">
+              <button class="btn-continue" id="continue-btn" onclick="handleContinue()">Continue →</button>
+            </div>
+
+          </div><!-- end feed-unlocked -->
+
+        </div><!-- end feed-wrapper -->
+
+      </div>
+    </div>
+  </section>
+
+  <script>
+
+    /* ── DATA ── */
+    const EMOJIS  = ['👍', '💡', '❤️', '🙌'];
+    const AVATARS = {
+      'Jordan': { color: '#ff6b6b', initial: 'J' },
+      'Sam':    { color: '#4ecdc4', initial: 'S' },
+      'Riley':  { color: '#45b7d1', initial: 'R' },
+      'Morgan': { color: '#f9ca24', initial: 'M' },
+      'Alex':   { color: '#6c5ce7', initial: 'A' },
+      'Casey':  { color: '#fd79a8', initial: 'C' },
+      'You':    { color: '#5856d6', initial: 'Y' },
+    };
+
+    const seedPosts = [
+      {
+        id: 0, author: 'Jordan', time: '2h',
+        text: 'I tried to build a daily exercise habit last year. What helped most was attaching it to something I already did — putting my running shoes by the door the night before. What made it harder was expecting immediate results. I\'d focus on celebrating the small wins next time, rather than waiting for the big outcome.',
+        reactions: { '👍': 3, '💡': 1 }, myReaction: null, isRead: false,
+        replies: [
+          { author: 'Alex', time: '1h', text: 'The "attaching to an existing habit" strategy really works — James Clear calls it habit stacking. Totally agree about the results trap too.' },
+          { author: 'Casey', time: '45m', text: 'Same experience. I found tracking helped, but only when I tracked the process — did I show up? — rather than the outcome.' },
+        ]
+      },
+      {
+        id: 1, author: 'Sam', time: '3h',
+        text: 'I supported a colleague through quitting smoking. The hardest part wasn\'t the physical cravings — it was the social situations where smoking was a cue. We underestimated how much context matters to habit formation. Next time I\'d focus more on identifying and changing environmental triggers rather than relying on willpower alone.',
+        reactions: { '👍': 2, '❤️': 1 }, myReaction: null, isRead: false,
+        replies: []
+      },
+      {
+        id: 2, author: 'Riley', time: '5h',
+        text: 'I started meditating earlier this year. Consistency was easy when I attached it to my morning coffee, but fell apart when my routine changed — travel, weekends. The habit was too dependent on a specific context. Next time I\'d build in a "good enough" version for when normal conditions aren\'t available.',
+        reactions: { '💡': 4 }, myReaction: null, isRead: true,
+        replies: []
+      },
+      {
+        id: 3, author: 'Morgan', time: '1d',
+        text: 'Supporting a student through changing their study habits was genuinely difficult. What I thought would help — more structure and accountability — actually felt like pressure and reduced their intrinsic motivation. I\'d approach it much more collaboratively next time, asking what they wanted rather than assuming what they needed.',
+        reactions: { '👍': 1, '🙌': 2 }, myReaction: null, isRead: true,
+        replies: []
+      },
+    ];
+
+    let posts        = [...seedPosts];
+    let hasPosted    = false;
+    let feedVisible  = false;
+    let activeReply  = null;  // post id or null
+    let sortOrder    = 'random';
+    let userPostText = '';
+    let activeEmoji  = null;  // post id with open picker
+
+    /* ── COMPOSER ── */
+    function handlePostInput() {
+      const val = document.getElementById('post-input').value;
+      const len = val.length;
+      const cc  = document.getElementById('post-char');
+      cc.textContent = `${len} / 500`;
+      cc.classList.toggle('near', len >= 450);
+      document.getElementById('post-btn').disabled = len === 0;
+      userPostText = val;
+    }
+
+    function insertStarter(text) {
+      const ta  = document.getElementById('post-input');
+      ta.value  = ta.value.trimEnd() ? ta.value.trimEnd() + ' ' + text : text;
+      handlePostInput();
+      ta.focus();
+    }
+
+    function submitPost() {
+      if (!userPostText.trim()) return;
+
+      // add user post to feed
+      const userPost = {
+        id: posts.length, author: 'You', time: 'Just now',
+        text: userPostText,
+        reactions: {}, myReaction: null, isRead: false,
+        replies: []
+      };
+      posts.unshift(userPost);
+
+      // switch composer state
+      document.getElementById('posted-display').textContent = userPostText;
+      document.getElementById('state-compose').style.display  = 'none';
+      document.getElementById('state-posted').style.display   = 'block';
+      document.getElementById('composer-body').classList.add('posted');
+
+      hasPosted   = true;
+      feedVisible = false;
+
+      // show toggle pill, unlock feed
+      document.getElementById('toggle-pill-wrap').classList.add('visible');
+      document.getElementById('feed-locked').style.display  = 'none';
+
+      renderFeed();
+    }
+
+    function editPost() {
+      // remove user post from feed
+      posts = posts.filter(p => p.author !== 'You');
+      document.getElementById('state-posted').style.display  = 'none';
+      document.getElementById('state-compose').style.display = 'block';
+      document.getElementById('composer-body').classList.remove('posted');
+      document.getElementById('post-input').value = userPostText;
+      handlePostInput();
+      hasPosted   = false;
+      feedVisible = false;
+      document.getElementById('toggle-pill-wrap').classList.remove('visible');
+      document.getElementById('feed-locked').style.display   = '';
+      document.getElementById('feed-unlocked').classList.remove('visible');
+      activeReply = null;
+    }
+
+    /* ── FEED TOGGLE ── */
+    function toggleFeed() {
+      feedVisible = !feedVisible;
+      const btn  = document.getElementById('toggle-pill');
+      const feed = document.getElementById('feed-unlocked');
+      btn.textContent = feedVisible ? '↑ Hide posts' : '↓ Show posts';
+      feed.classList.toggle('visible', feedVisible);
+      if (feedVisible) renderFeed();
+    }
+
+    /* ── SORT ── */
+    function setSort(order, el) {
+      sortOrder = order;
+      document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      renderFeed();
+    }
+
+    /* ── RENDER FEED ── */
+    function getSortedPosts() {
+      const p = [...posts];
+      if (sortOrder === 'newest')  return p; // already in insertion order
+      if (sortOrder === 'liked')   return p.sort((a,b) => reactionTotal(b) - reactionTotal(a));
+      // random: shuffle
+      return p.sort(() => Math.random() - 0.5);
+    }
+
+    function reactionTotal(post) {
+      return Object.values(post.reactions).reduce((s, v) => s + v, 0);
+    }
+
+    function renderFeed() {
+      const grid = document.getElementById('posts-grid');
+      const sorted = getSortedPosts();
+      document.getElementById('sort-meta').textContent = `${posts.length} post${posts.length !== 1 ? 's' : ''} · sort by`;
+
+      grid.innerHTML = '';
+      sorted.forEach(post => {
+        grid.appendChild(buildPostCard(post));
+      });
+
+      // re-render reply panel if open
+      if (activeReply !== null) {
+        const p = posts.find(p => p.id === activeReply);
+        if (p) renderReplyPanel(p);
+      }
+    }
+
+    function buildPostCard(post) {
+      const av     = AVATARS[post.author] || { color: '#888', initial: post.author[0] };
+      const card   = document.createElement('div');
+      card.className = 'post-card' + (post.isRead ? ' read' : '') + ' fade-in';
+      card.dataset.id = post.id;
+
+      // unread / read indicator
+      if (!post.isRead) {
+        const dot = document.createElement('div');
+        dot.className = 'unread-dot';
+        card.appendChild(dot);
+      } else {
+        const pill = document.createElement('div');
+        pill.className = 'read-pill';
+        pill.textContent = 'Read';
+        card.appendChild(pill);
+      }
+
+      // header
+      card.innerHTML += `
+        <div class="post-header">
+          <div class="avatar" style="background:${av.color}; width:36px; height:36px; font-size:13px;">${av.initial}</div>
+          <div class="post-author-info">
+            <span class="post-author-name">${post.author}</span>
+            <span class="post-time">${post.time}</span>
+          </div>
+        </div>
+        <p class="post-text">${post.text}</p>
+      `;
+
+      // actions row
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'card-actions';
+
+      // emoji picker
+      const pickerDiv = document.createElement('div');
+      pickerDiv.style.position = 'relative';
+
+      const picker = document.createElement('div');
+      picker.className = 'emoji-picker';
+      picker.id = `picker-${post.id}`;
+      EMOJIS.forEach(e => {
+        const btn = document.createElement('button');
+        btn.className = 'emoji-btn';
+        btn.textContent = e;
+        btn.onclick = () => addReaction(post.id, e);
+        picker.appendChild(btn);
+      });
+      pickerDiv.appendChild(picker);
+
+      const reactBtn = document.createElement('button');
+      reactBtn.className = 'action-btn' + (post.myReaction ? ' reacted' : '');
+      reactBtn.innerHTML = post.myReaction ? `${post.myReaction} React` : '☺ React';
+      reactBtn.onclick = (ev) => { ev.stopPropagation(); togglePicker(post.id); };
+      pickerDiv.appendChild(reactBtn);
+      actionsDiv.appendChild(pickerDiv);
+
+      // reply btn
+      const replyBtn = document.createElement('button');
+      replyBtn.className = 'action-btn';
+      const replyCount = post.replies.length;
+      replyBtn.innerHTML = `↩ Reply${replyCount ? ` (${replyCount})` : ''}`;
+      replyBtn.onclick = () => openReply(post.id);
+      actionsDiv.appendChild(replyBtn);
+
+      // like count
+      const total = reactionTotal(post);
+      if (total) {
+        const cnt = document.createElement('span');
+        cnt.className = 'like-count';
+        cnt.textContent = `${total} reaction${total !== 1 ? 's' : ''}`;
+        actionsDiv.appendChild(cnt);
+      }
+
+      card.appendChild(actionsDiv);
+
+      // mark read on click
+      card.addEventListener('click', () => markRead(post.id));
+
+      return card;
+    }
+
+    /* ── REACTIONS ── */
+    function togglePicker(postId) {
+      // close any open picker
+      document.querySelectorAll('.emoji-picker').forEach(p => {
+        if (p.id !== `picker-${postId}`) p.classList.remove('open');
+      });
+      const picker = document.getElementById(`picker-${postId}`);
+      if (picker) picker.classList.toggle('open');
+      activeEmoji = picker?.classList.contains('open') ? postId : null;
+    }
+
+    function addReaction(postId, emoji) {
+      const post = posts.find(p => p.id === postId);
+      if (!post) return;
+
+      if (post.myReaction) {
+        // remove old reaction
+        post.reactions[post.myReaction] = Math.max(0, (post.reactions[post.myReaction] || 1) - 1);
+        if (post.reactions[post.myReaction] === 0) delete post.reactions[post.myReaction];
+      }
+
+      if (post.myReaction !== emoji) {
+        post.reactions[emoji] = (post.reactions[emoji] || 0) + 1;
+        post.myReaction = emoji;
+      } else {
+        post.myReaction = null;
+      }
+
+      // close picker
+      document.getElementById(`picker-${postId}`)?.classList.remove('open');
+      markRead(postId);
+      renderFeed();
+    }
+
+    /* ── READ STATE ── */
+    function markRead(postId) {
+      const post = posts.find(p => p.id === postId);
+      if (post && !post.isRead) {
+        post.isRead = true;
+        renderFeed();
+      }
+    }
+
+    /* ── REPLY PANEL ── */
+    function openReply(postId) {
+      markRead(postId);
+      activeReply = postId;
+      const post = posts.find(p => p.id === postId);
+      renderReplyPanel(post);
+      renderFeed();
+      // scroll panel into view
+      setTimeout(() => document.getElementById('reply-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+
+    function renderReplyPanel(post) {
+      const panel = document.getElementById('reply-panel');
+      const av    = AVATARS[post.author] || { color: '#888', initial: post.author[0] };
+
+      panel.innerHTML = `
+        <!-- original post -->
+        <div class="reply-original">
+          <div class="avatar" style="background:${av.color}; width:40px; height:40px;">${av.initial}</div>
+          <div class="reply-original-content">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span style="font-size:14px; font-weight:600; color:var(--color-text-primary);">${post.author}</span>
+              <span style="font-size:12px; color:var(--color-text-tertiary);">${post.time}</span>
+            </div>
+            <p style="font-size:14px; color:var(--color-text-primary); line-height:1.6;">${post.text}</p>
+          </div>
+          <button class="close-btn" onclick="closeReply()">✕</button>
+        </div>
+
+        <!-- sort -->
+        <div class="reply-sort">
+          <span class="reply-sort-label">Replies · sort by</span>
+          <button class="reply-sort-btn active">Most recent</button>
+          <button class="reply-sort-btn" onclick="this.parentElement.querySelectorAll('.reply-sort-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active')">Oldest first</button>
+          <button class="reply-sort-btn" onclick="this.parentElement.querySelectorAll('.reply-sort-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active')">Most liked</button>
+          <button class="reply-sort-btn" onclick="this.parentElement.querySelectorAll('.reply-sort-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active')">Unread</button>
+        </div>
+
+        <!-- replies thread -->
+        <div class="replies-thread" id="replies-thread-${post.id}">
+          ${post.replies.length ? post.replies.map(r => {
+            const ra = AVATARS[r.author] || { color: '#888', initial: r.author[0] };
+            return `
+              <div class="reply-item">
+                <div class="avatar" style="background:${ra.color}; width:32px; height:32px; font-size:12px; flex-shrink:0;">${ra.initial}</div>
+                <div class="reply-content">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="reply-author">${r.author}</span>
+                    <span class="reply-time">${r.time}</span>
+                  </div>
+                  <p class="reply-text">${r.text}</p>
+                </div>
+              </div>
+            `;
+          }).join('') : '<p style="font-size:13px; color:var(--color-text-tertiary);">No replies yet — be the first!</p>'}
+        </div>
+
+        <!-- reply composer -->
+        <div class="reply-composer">
+          <div class="avatar" style="background:#5856d6; width:36px; height:36px; flex-shrink:0;">Y</div>
+          <div class="reply-input-wrap">
+            <textarea class="reply-textarea" id="reply-input-${post.id}" maxlength="300"
+              placeholder="Write a reply…"
+              oninput="document.getElementById('reply-char-${post.id}').textContent = this.value.length + ' / 300'"></textarea>
+            <div class="reply-footer">
+              <span id="reply-char-${post.id}" style="font-size:11px; color:var(--color-text-tertiary);">0 / 300</span>
+              <button class="btn-reply" onclick="submitReply(${post.id})">Reply →</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      panel.classList.add('open');
+    }
+
+    function closeReply() {
+      activeReply = null;
+      document.getElementById('reply-panel').classList.remove('open');
+      document.getElementById('reply-panel').innerHTML = '';
+    }
+
+    function submitReply(postId) {
+      const ta   = document.getElementById(`reply-input-${postId}`);
+      const text = ta.value.trim();
+      if (!text) return;
+
+      const post = posts.find(p => p.id === postId);
+      post.replies.push({ author: 'You', time: 'Just now', text });
+      renderReplyPanel(post);
+      renderFeed();
+    }
+
+    /* ── LOAD MORE / CONTINUE ── */
+    function loadMore() {
+      const btn = document.querySelector('.btn-load-more');
+      btn.textContent = 'No more posts';
+      btn.disabled = true;
+    }
+
+    function handleContinue() {
+      const btn = document.getElementById('continue-btn');
+      btn.disabled = true;
+      btn.textContent = 'Done ✓';
+    }
+
+    /* ── CLOSE PICKERS ON OUTSIDE CLICK ── */
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.emoji-picker').forEach(p => p.classList.remove('open'));
+    });
+
+    /* ── INIT ── */
+    // Feed is locked on load — nothing to render yet
+  </script>
+
+</body>
+</html>
